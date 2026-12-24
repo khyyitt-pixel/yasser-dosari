@@ -18,15 +18,18 @@ export type Remote = {
   recent: string[]
 }
 
+/**
+ * المزامنة بتشتغل بس لو فيه جلسة حقيقية دخلها المستخدم بنفسه.
+ * التطبيق عمره ما بيعمل جلسة من نفسه: المفضلة والقوائم وآخر ما سمع محفوظين على الجهاز.
+ */
 export async function ensureSession(): Promise<{ id: string } | null> {
   const c = await getClient()
   if (!c) return null
   try {
     const { data } = await c.auth.getSession()
-    if (data?.session?.user) return { id: data.session.user.id }
-    const { data: d2, error } = await c.auth.signInAnonymously()
-    if (error || !d2?.user) return null
-    return { id: d2.user.id }
+    const u = data?.session?.user
+    if (!u || (u as any).is_anonymous) return null
+    return { id: u.id }
   } catch {
     return null
   }
