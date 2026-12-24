@@ -316,3 +316,6 @@ input{font-family:inherit}
 @keyframes spin{to{transform:rotate(360deg)}}
 .row .meta b{display:block;font-size:13.5px;line-height:1.5}
 .row .sub{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+
+.searchinput{flex:1;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.1);border-radius:14px;padding:11px 14px;color:inherit;font-family:var(--font-ui);font-size:13px}
+.linkbtn{background:none;border:0;color:var(--gold2);font-family:var(--font-ui);font-size:12px;cursor:pointer;padding:6px 16px;opacity:.85}

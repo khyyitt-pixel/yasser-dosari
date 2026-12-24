@@ -2,6 +2,7 @@ import { createContext, useContext } from 'react'
 import type { Track } from './types'
 
 export type Settings = { wifiOnly: boolean }
+export type Playlist = { id: string; name: string; ids: string[] }
 export type CacheState = { done: number; total: number; active: boolean; bytes: number; current: string }
 
 export type AppState = {
@@ -10,6 +11,12 @@ export type AppState = {
   fav: string[]
   settings: Settings
   recent: { id: string; at: number }[]
+  playlists: Playlist[]
+  cloudOn: boolean
+  addPlaylist: (name: string) => Promise<string>
+  addToPlaylist: (pid: string, id: string) => void
+  removeFromPlaylist: (pid: string, id: string) => void
+  deletePlaylist: (pid: string) => void
   cache: CacheState
   cached: Set<string>
   online: boolean

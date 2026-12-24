@@ -40,7 +40,7 @@ export default function Home({ go }: { go: (r: string) => void }) {
       <div className="hero">
         <div className="orb" />
         <h1>ياسر الدوسري</h1>
-        <p>كل تلاواته، سنة ورا سنة — من ١٤٢٤هـ لحد النهاردة</p>
+        <p>كل تلاواته، سنة ورا سنة — اضغط على السنة تسمع اللي فيها</p>
         <div className="stats">
           <div className="stat"><b>{arNum(tracks.length)}</b><span>تلاوة</span></div>
           <div className="stat"><b>{arNum(years.length)}</b><span>سنة</span></div>
@@ -76,7 +76,7 @@ export default function Home({ go }: { go: (r: string) => void }) {
             <span className="arrow">‹</span>
           </button>
 
-          <div className="sectionhead"><h2>السنين الهجرية</h2><span>من ١٤٢٤ لـ ١٤٤٨</span></div>
+          <div className="sectionhead"><h2>السنين الهجرية</h2><span>٢٧ سنة · من ١٤٢٤ لـ ١٤٤٨هـ</span></div>
           <div className="yeargrid">
             {years.map(([y, e]) => (
               <button key={y} className="ycard" onClick={() => go('#/y/' + y)}>
