@@ -1,11 +1,11 @@
-const SHELL = 'dosari-shell-v1'
+const SHELL = 'dosari-shell-v2'
 const AUDIO = 'dosari-audio-v1'
 
 self.addEventListener('install', e => {
   self.skipWaiting()
   e.waitUntil((async () => {
     const c = await caches.open(SHELL)
-    try { await c.addAll(['/', '/index.html', '/manifest.webmanifest', '/icons/icon-192.png?v=2']) } catch (err) {}
+    try { await c.addAll(['/', '/index.html', '/manifest.webmanifest', '/icons/icon-192.png?v=3']) } catch (err) {}
     try {
       const r = await fetch('/sw-manifest.json', { cache: 'no-store' })
       if (r.ok) {
@@ -20,6 +20,7 @@ self.addEventListener('activate', e => {
   e.waitUntil((async () => {
     const names = await caches.keys()
     await Promise.all(names.filter(n => n !== SHELL && n !== AUDIO).map(n => caches.delete(n)))
+    await caches.delete('dosari-shell-v1')
     await self.clients.claim()
   })())
 })
