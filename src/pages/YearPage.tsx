@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { useApp } from '../lib/store'
 import TrackRow from '../components/TrackRow'
 import { Ic } from '../components/Icons'
@@ -12,7 +12,7 @@ const SECS = [
 ]
 
 export default function YearPage({ y, go }: { y: string; go: (r: string) => void }) {
-  const { tracks, startCache, cache } = useApp()
+  const { tracks, cached } = useApp()
   const [sec, setSec] = useState('all')
   const [q, setQ] = useState('')
   const year = Number(y)
@@ -24,6 +24,8 @@ export default function YearPage({ y, go }: { y: string; go: (r: string) => void
   }, [all, sec, q])
   const queue = list.map(t => t.id)
   const hours = Math.round(all.reduce((a, t) => a + t.d, 0) / 3600)
+  const stored = useMemo(() => all.filter(t => cached.has(t.id)).length, [all, cached])
+
   const counts = useMemo(() => {
     const m: Record<string, number> = { all: all.length }
     for (const t of all) m[t.s] = (m[t.s] || 0) + 1
@@ -34,7 +36,7 @@ export default function YearPage({ y, go }: { y: string; go: (r: string) => void
     <>
       <div className="top">
         <button className="iconbtn" onClick={() => go('#/')} aria-label="رجوع"><Ic.prev /></button>
-        <div className="brand"><b className="wordmark">سنة {arNum(year)}هـ</b><span className="kunya">{arNum(all.length)} تلاوة · {arNum(hours)} ساعة</span></div>
+        <div className="brand"><b className="wordmark">سنة {arNum(year)}هـ</b><span className="kunya">{arNum(all.length)} تلاوة · {arNum(hours)} ساعة{stored ? ' · ' + arNum(stored) + ' محفوظة' : ''}</span></div>
         <div className="spacer" />
       </div>
 
@@ -52,15 +54,6 @@ export default function YearPage({ y, go }: { y: string; go: (r: string) => void
         ))}
       </div>
 
-      <div className="actions">
-        <button className="btn gold" onClick={() => {
-          const gb = list.reduce((a, t) => a + (t.z || 0), 0) / 1e9
-          if (gb > 0.4 && !confirm(`السنة دي حوالي ${gb.toFixed(1)} جيجا. تكمل التحميل؟`)) return
-          startCache(list)
-        }} disabled={cache.active}>
-          {cache.active ? `بيتحمّل… ${arNum(cache.done)}/${arNum(cache.total)}` : 'حمّل السنة كلها'}
-        </button>
-      </div>
 
       {list.length === 0 && <div className="empty">مفيش تلاوات بالفلتر ده</div>}
       <div className="list">

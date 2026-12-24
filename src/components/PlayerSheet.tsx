@@ -5,7 +5,7 @@ import { Ic, Ornament } from './Icons'
 import { fmtTime, arNum } from '../lib/text'
 
 export default function PlayerSheet() {
-  const { byId, isFav, toggleFav, cached, saveOne, delOne, playlists, addToPlaylist } = useApp()
+  const { byId, isFav, toggleFav, cached, playlists, addToPlaylist } = useApp()
   const pl = usePlayer()
   const t = pl.id ? byId[pl.id] : null
   if (!t) return null
@@ -50,7 +50,7 @@ export default function PlayerSheet() {
         <div className="extra">
           <button className={'x' + (isFav(t.id) ? ' on' : '')} onClick={() => toggleFav(t.id)}>{isFav(t.id) ? 'في المفضلة' : 'أضف للمفضلة'}</button>
           {playlists.length > 0 && <button className="x" onClick={() => setPick(v => !v)}>أضف لقائمة</button>}
-          <button className={'x' + (onDevice ? ' on' : '')} onClick={() => onDevice ? delOne(t) : saveOne(t)}>{onDevice ? 'امسح من الجهاز' : 'حمّل على الجهاز'}</button>
+          {onDevice ? <span className="badge off" title="متاحة بدون نت"><Ic.check /></span> : null}
           <button className={'x' + (pl.rate !== 1 ? ' on' : '')} onClick={() => {
             const rates = [0.75, 1, 1.25, 1.5]
             const i = rates.indexOf(pl.rate)

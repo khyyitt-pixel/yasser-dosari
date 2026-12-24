@@ -5,7 +5,7 @@ import { useEffect, useState } from 'react'
 import { get, subscribe, fire, holdTap, cancelHold } from '../lib/install'
 
 export default function SettingsPage() {
-  const { cache, settings, setSettings, clearCache, pauseCache, online } = useApp()
+  const { cache, settings, setSettings, clearCache, online } = useApp()
   const [inst, setInst] = useState(get())
   useEffect(() => subscribe(setInst), [])
   const gb = cache.bytes / 1e9
@@ -25,10 +25,9 @@ export default function SettingsPage() {
 
       <div className="card">
         <button className="switch" onClick={() => setSettings({ wifiOnly: !settings.wifiOnly })}>
-          <span>حمّل على الواي فاي بس</span>
+          <span>التخزين على الواي فاي بس</span>
           <i className={settings.wifiOnly ? 'on' : ''} />
         </button>
-        {cache.active && <button className="btn ghost" onClick={pauseCache}>وقّف التحميل</button>}
         <button className="btn danger" onClick={clearCache}>امسح كل اللي متحمّل</button>
       </div>
 
@@ -38,7 +37,7 @@ export default function SettingsPage() {
       </div>
 
       <div className="note">
-        الصوت من قناة الشيخ الرسمية (yaldosry.com). التحميل بيخزّن الملف على جهازك عشان يشتغل من غير نت.
+        الصوت من قناة الشيخ الرسمية (yaldosry.com). التلاوات بتتخزن على جهازك لوحدها عشان تشتغل من غير نت.
       </div>
       <div style={{ height: 24 }} />
     </>

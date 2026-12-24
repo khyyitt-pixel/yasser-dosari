@@ -124,3 +124,126 @@ export async function clearAudio() {
 export async function clearShell() {
   try { await caches.delete(SHELL_CACHE) } catch {}
 }
+
+// ---------- تخزين صامت: من غير أي زرار تنزيل ----------
+const META = 'dosari.cmeta'
+type Meta = Record<string, { at: number; size: number; pin: boolean }>
+
+function readMeta(): Meta { try { return JSON.parse(localStorage.getItem(META) || '{}') } catch { return {} } }
+function writeMeta(m: Meta) { try { localStorage.setItem(META, JSON.stringify(m)) } catch {} }
+
+function note(url: string, size: number, pin: boolean) {
+  const m = readMeta()
+  const prev = m[url]
+  m[url] = { at: Date.now(), size: size || (prev ? prev.size : 0), pin: pin || (prev ? prev.pin : false) }
+  writeMeta(m)
+}
+
+async function quota() {
+  try {
+    const e = await navigator.storage?.estimate?.()
+    return { usage: e?.usage || 0, limit: e?.quota || 0 }
+  } catch { return { usage: 0, limit: 0 } }
+}
+
+export async function evictIfNeeded() {
+  const { usage, limit } = await quota()
+  if (!limit || usage < limit * 0.75) return
+  const m = readMeta()
+  const list = Object.entries(m).filter(([, v]) => !v.pin).sort((a, b) => a[1].at - b[1].at)
+  const c = await caches.open(AUDIO_CACHE)
+  for (const [url] of list) {
+    if ((await quota()).usage < limit * 0.6) break
+    try { await c.delete(url) } catch {}
+    delete m[url]
+  }
+  writeMeta(m)
+}
+
+let silentBusy = false
+export async function silentCache(tracks: Track[], opts: { pin?: boolean; budgetBytes?: number } = {}) {
+  if (silentBusy) return 0
+  silentBusy = true
+  const budget = opts.budgetBytes ?? 350e6
+  let spent = 0
+  let n = 0
+  try {
+    for (const t of tracks) {
+      if (!t.a) continue
+      if (!navigator.onLine) break
+      if (spent > budget) break
+      if (await isCached(t.a)) { if (opts.pin) note(t.a, t.z || 0, true); continue }
+      const ok = await store(t.a)
+      if (!ok) continue
+      spent += t.z || 0
+      note(t.a, t.z || 0, !!opts.pin)
+      n++
+      await evictIfNeeded()
+      await new Promise(r => setTimeout(r, 120))
+    }
+  } finally { silentBusy = false }
+  return n
+}
+
+// ---------- تحضير تلقائي في الخلفية: السنة اللي باصص عليها الأول، وبعدها الأحدث ----------
+let prefRunning = false
+let currentYear: number | null = null
+export function setCurrentYear(y: number | null) { currentYear = y }
+
+export function markHeard(url: string, size: number) {
+  if (!url) return
+  note(url, size || 0, true)
+}
+
+export async function startPrefetch(all: Track[], onStored?: (id: string) => void) {
+  if (prefRunning) return
+  prefRunning = true
+  try {
+    try { await (navigator.storage as any)?.persist?.() } catch {}
+    const { usage, limit } = await quota()
+    const free = Math.max(0, (limit || 2e9) - usage)
+    const budget = Math.max(150e6, Math.min(free * 0.5, 3e9))
+    let spent = 0
+
+    const years = Array.from(new Set(all.map(t => t.y).filter(Boolean))) as number[]
+    years.sort((a, b) => b - a)
+    const main: Track[] = []
+    if (currentYear) main.push(...all.filter(t => t.y === currentYear))
+    for (const y of years) if (y !== currentYear) main.push(...all.filter(t => t.y === y))
+    main.push(...all.filter(t => !t.y))
+
+    let i = 0
+    let prio: Track[] = []
+    let pi = 0
+    let lastYear = currentYear
+
+    for (;;) {
+      if (!navigator.onLine) break
+      if (spent > budget) break
+      if (currentYear !== lastYear) {
+        lastYear = currentYear
+        prio = currentYear ? all.filter(t => t.y === currentYear) : []
+        pi = 0
+      }
+      let t: Track | undefined
+      while (pi < prio.length) {
+        const c = prio[pi++]
+        if (c.a && !(await isCached(c.a))) { t = c; break }
+      }
+      if (!t) {
+        while (i < main.length) {
+          const c = main[i++]
+          if (c.a && !(await isCached(c.a))) { t = c; break }
+        }
+      }
+      if (!t) break
+      const ok = await store(t.a)
+      if (!ok) continue
+      note(t.a, t.z || 0, false)
+      spent += t.z || 0
+      onStored?.(t.id)
+      await evictIfNeeded()
+      await new Promise(r => setTimeout(r, 200))
+    }
+  } finally { prefRunning = false }
+}

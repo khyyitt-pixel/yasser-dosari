@@ -4,7 +4,7 @@ import type { Track } from './lib/types'
 import type { Playlist } from './lib/store'
 import { AppCtx, Settings, useApp } from './lib/store'
 import { PlayerProvider, usePlayer } from './lib/player'
-import { cachedIds, clearAudio, drop, onProgress, pauseQueue, resumeQueue, runQueue, store } from './lib/offline'
+import { cachedIds, clearAudio, drop, markHeard, onProgress, pauseQueue, resumeQueue, runQueue, setCurrentYear, silentCache, startPrefetch, store } from './lib/offline'
 import { addItem, cloudEnabled, createPlaylist, deleteList, ensureSession, pullAll, pushFav, pushRecent, removeItem } from './lib/cloud'
 import Home from './pages/Home'
 import YearPage from './pages/YearPage'
@@ -70,8 +70,15 @@ export default function App() {
 
   useEffect(() => {
     onProgress(p => setCache(c => ({ ...c, ...p })))
-    refreshCache()
+    refreshCache().then(() => {
+      const t = setTimeout(() => startPrefetch(TRACKS, id => setCached(s => { const n = new Set(s); n.add(id); return n })), 2500)
+      return t
+    })
   }, [])
+
+  useEffect(() => {
+    setCurrentYear(route.name === 'year' && route.id ? Number(route.id) : null)
+  }, [route.name, route.id])
 
   useEffect(() => {
     if (!cloudEnabled) return
@@ -181,6 +188,8 @@ export default function App() {
   return (
     <AppCtx.Provider value={value}>
       <PlayerProvider tracks={TRACKS} byId={BY} onPlay={id => {
+        const played = BY[id]
+        if (played && played.a) { markHeard(played.a, played.z || 0); silentCache([played], { pin: true }).then(ok => { if (ok) { setCached(s => new Set(s).add(id)); refreshCache() } }) }
         setRecent(r => { const n = [{ id, at: Date.now() }, ...r.filter(x => x.id !== id)].slice(0, 30); ls.set('dosari.recent', n); return n })
         if (userId) pushRecent(userId, id)
       }}>

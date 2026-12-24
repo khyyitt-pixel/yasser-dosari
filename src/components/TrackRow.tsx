@@ -5,7 +5,7 @@ import { Ic } from './Icons'
 import { fmtTime, arNum } from '../lib/text'
 
 export default function TrackRow({ t, queue, go }: { t: Track; queue: string[]; go: (r: string) => void }) {
-  const { isFav, toggleFav, cached, saveOne, delOne, cache } = useApp()
+  const { isFav, toggleFav, cached } = useApp()
   const player = usePlayer()
   const playing = player.id === t.id
   const onDevice = cached.has(t.id)
@@ -23,15 +23,9 @@ export default function TrackRow({ t, queue, go }: { t: Track; queue: string[]; 
         <div className="sub">
           <span>{t.b || (t.s === 'taraweeh' ? 'تراويح' : t.s === 'prayers' ? 'فروض' : t.s === 'quran' ? 'مصحف' : 'منوّعة')}</span>
           {t.d ? <><i className="dot" /><span>{fmtTime(t.d)}</span></> : null}
-          {onDevice ? <><i className="dot" /><span className="badge off"><Ic.check /> على جهازك</span></> : null}
+          {onDevice ? <><i className="dot" /><span className="badge off" title="متاحة بدون نت"><Ic.check /></span></> : null}
         </div>
       </div>
-      <button className={'iconbtn dl' + (onDevice ? ' on' : '')} aria-label={onDevice ? 'مسح من الجهاز' : 'تحميل'} onClick={e => {
-        e.stopPropagation()
-        onDevice ? delOne(t) : saveOne(t)
-      }}>
-        {cache.active && cache.current === t.t ? <span className="sp" /> : onDevice ? <Ic.trash /> : <Ic.cloud />}
-      </button>
       <button className={'heart' + (isFav(t.id) ? ' on' : '')} aria-label="المفضلة" onClick={() => toggleFav(t.id)}>
         {isFav(t.id) ? <Ic.heartFill /> : <Ic.heart />}
       </button>
