@@ -103,3 +103,15 @@ export function initInstall() {
     }
   } catch {}
 }
+
+/** المتصفحات الداخلية (ماسنجر، إنستجرام، فيسبوك، تيك توك، لينكدإن) ما بتفتحش نافذة تثبيت خالص */
+export function inAppBrowser(ua?: string): string | null {
+  const s = ua || (typeof navigator !== 'undefined' ? navigator.userAgent : '') || ''
+  if (/FBAN\/MessengerFor|FB_IAB\/Messenger|MessengerForiOS|FBAN\/Messenger/i.test(s)) return 'ماسنجر'
+  if (/Instagram/i.test(s)) return 'إنستجرام'
+  if (/FBAN\/|FBAV\/|FB_IAB\//i.test(s)) return 'فيسبوك'
+  if (/musical_ly|BytedanceWebview|TikTok|Bytedance/i.test(s)) return 'تيك توك'
+  if (/LinkedInApp/i.test(s)) return 'لينكدإن'
+  if (/; wv\)/i.test(s)) return 'متصفح التطبيق'
+  return null
+}
