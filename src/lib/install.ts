@@ -35,6 +35,7 @@ export function markInstalled() {
 
 export function setPrompt(e: any) {
   if (state.installed) return
+  ;(window as any).__bipFired = true
   emit({ evt: e })
   if (pending) { pending = false; fire() }
 }
@@ -53,7 +54,9 @@ export async function fire(): Promise<'prompted' | 'no-event' | 'busy'> {
     e.prompt()
     let choice: any = null
     try { choice = await e.userChoice } catch {}
+    ;(window as any).__installOutcome = choice && choice.outcome
     emit({ evt: null })
+    ;(window as any).__bip = null
     if (choice && choice.outcome === 'accepted') markInstalled()
     return 'prompted'
   } catch {
@@ -74,6 +77,10 @@ let started = false
 export function initInstall() {
   if (started) return
   started = true
+
+  // الحدث ممكن يكون وصل قبل ما الموديول يشتغل
+  const early = (window as any).__bip
+  if (early) setPrompt(early)
 
   // لو اتفتح كتطبيق متثبت (آيفون ما بيبعتش appinstalled) نعتبره متثبت ونسجّلها
   if (standalone()) markInstalled()
