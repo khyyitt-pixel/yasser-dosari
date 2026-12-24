@@ -3,12 +3,16 @@ import { Ic } from '../components/Icons'
 import { arNum } from '../lib/text'
 import { useEffect, useState } from 'react'
 import { get, subscribe, fire, holdTap, cancelHold } from '../lib/install'
+import { setCap } from '../lib/offline'
 
 export default function SettingsPage() {
   const { cache, settings, setSettings, clearCache, online } = useApp()
   const [inst, setInst] = useState(get())
   useEffect(() => subscribe(setInst), [])
   const gb = cache.bytes / 1e9
+  const cap = settings.cap || 2e9
+  useEffect(() => { setCap(cap) }, [cap])
+  const CAPS = [{ v: 5e8, t: '٥٠٠ ميجا' }, { v: 1e9, t: '١ جيجا' }, { v: 2e9, t: '٢ جيجا' }, { v: 4e9, t: '٤ جيجا' }]
 
   return (
     <>
@@ -28,6 +32,14 @@ export default function SettingsPage() {
           <span>التخزين على الواي فاي بس</span>
           <i className={settings.wifiOnly ? 'on' : ''} />
         </button>
+        <div className="fact" style={{ alignItems: 'flex-start', flexDirection: 'column', gap: 8 }}>
+          <b>حد التخزين</b>
+          <div className="chips" style={{ margin: 0 }}>
+            {CAPS.map(c => (
+              <button key={c.v} className={'chip' + (cap === c.v ? ' on' : '')} onClick={() => setSettings({ cap: c.v })}>{c.t}</button>
+            ))}
+          </div>
+        </div>
         <button className="btn danger" onClick={clearCache}>امسح كل اللي متحمّل</button>
       </div>
 

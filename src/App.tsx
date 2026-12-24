@@ -4,7 +4,7 @@ import type { Track } from './lib/types'
 import type { Playlist } from './lib/store'
 import { AppCtx, Settings, useApp } from './lib/store'
 import { PlayerProvider, usePlayer } from './lib/player'
-import { cachedIds, clearAudio, drop, markHeard, onProgress, pauseQueue, resumeQueue, runQueue, setCurrentYear, silentCache, startPrefetch, store } from './lib/offline'
+import { cachedIds, clearAudio, drop, markHeard, setCap, onProgress, pauseQueue, resumeQueue, runQueue, setCurrentYear, silentCache, startPrefetch, store } from './lib/offline'
 import { addItem, cloudEnabled, createPlaylist, deleteList, ensureSession, pullAll, pushFav, pushRecent, removeItem } from './lib/cloud'
 import Home from './pages/Home'
 import YearPage from './pages/YearPage'
@@ -70,6 +70,7 @@ export default function App() {
 
   useEffect(() => {
     onProgress(p => setCache(c => ({ ...c, ...p })))
+    setCap(settings.cap || 2e9)
     refreshCache().then(() => {
       const t = setTimeout(() => startPrefetch(TRACKS, id => setCached(s => { const n = new Set(s); n.add(id); return n })), 2500)
       return t

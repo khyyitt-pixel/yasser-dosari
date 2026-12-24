@@ -1,7 +1,7 @@
 import { createContext, useContext } from 'react'
 import type { Track } from './types'
 
-export type Settings = { wifiOnly: boolean }
+export type Settings = { wifiOnly: boolean; cap?: number }
 export type Playlist = { id: string; name: string; ids: string[] }
 export type CacheState = { done: number; total: number; active: boolean; bytes: number; current: string }
 

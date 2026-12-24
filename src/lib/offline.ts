@@ -148,12 +148,14 @@ async function quota() {
 
 export async function evictIfNeeded() {
   const { usage, limit } = await quota()
-  if (!limit || usage < limit * 0.75) return
+  const overCap = usage > capBytes * 0.9
+  if (!overCap && (!limit || usage < limit * 0.75)) return
+  const target = overCap ? capBytes * 0.75 : (limit || 0) * 0.6
   const m = readMeta()
   const list = Object.entries(m).filter(([, v]) => !v.pin).sort((a, b) => a[1].at - b[1].at)
   const c = await caches.open(AUDIO_CACHE)
   for (const [url] of list) {
-    if ((await quota()).usage < limit * 0.6) break
+    if ((await quota()).usage < target) break
     try { await c.delete(url) } catch {}
     delete m[url]
   }
@@ -186,6 +188,9 @@ export async function silentCache(tracks: Track[], opts: { pin?: boolean; budget
 }
 
 // ---------- تحضير تلقائي في الخلفية: السنة اللي باصص عليها الأول، وبعدها الأحدث ----------
+let capBytes = 2e9
+export function setCap(b: number) { if (b > 0) capBytes = b }
+
 let prefRunning = false
 let currentYear: number | null = null
 export function setCurrentYear(y: number | null) { currentYear = y }
@@ -202,7 +207,8 @@ export async function startPrefetch(all: Track[], onStored?: (id: string) => voi
     try { await (navigator.storage as any)?.persist?.() } catch {}
     const { usage, limit } = await quota()
     const free = Math.max(0, (limit || 2e9) - usage)
-    const budget = Math.max(150e6, Math.min(free * 0.5, 3e9))
+    const room = Math.max(0, capBytes - usage)
+    const budget = Math.max(100e6, Math.min(room, free * 0.5))
     let spent = 0
 
     const years = Array.from(new Set(all.map(t => t.y).filter(Boolean))) as number[]
