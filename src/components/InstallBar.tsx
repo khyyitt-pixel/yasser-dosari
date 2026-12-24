@@ -48,7 +48,7 @@ export default function InstallBar() {
     if (hidden) return null
     return (
       <div className="installbar" data-mode="webview" key={'wv' + tick}>
-        <div className="ic"><img src="/icons/icon-192.png" alt="" /></div>
+        <div className="ic"><img src="/icons/icon-192.png?v=3" alt="" /></div>
         <div className="tx">
           <b>{'ده متصفح ' + wv + ' ومش بيثبّت تطبيقات، افتح الرابط في كروم.'}</b>
         </div>
@@ -83,7 +83,7 @@ export default function InstallBar() {
 
   return (
     <div className="installbar">
-      <div className="ic"><img src="/icons/icon-192.png" alt="" /></div>
+      <div className="ic"><img src="/icons/icon-192.png?v=3" alt="" /></div>
       <div className="tx">
         <b>{say || 'ثبّت التطبيق على شاشتك'}</b>
         {!say && <span>يفتح لوحده، ويشتغل بدون نت.</span>}

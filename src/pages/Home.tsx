@@ -32,7 +32,7 @@ export default function Home({ go }: { go: (r: string) => void }) {
   return (
     <>
       <div className="top">
-        <div className="mark"><img src="/icons/icon-192.png" alt="ياسر الدوسري" /></div>
+        <div className="mark"><img src="/icons/icon-192.png?v=3" alt="ياسر الدوسري" /></div>
         <div className="brand"><b className="wordmark">أنور زكريا</b><span className="kunya"><i>أبو عائشة</i> · ياسر الدوسري</span></div>
         <div className="spacer" />
       </div>
